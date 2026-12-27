@@ -1,0 +1,40 @@
+Secure Coding Review Report
+===========================
+
+Application: app.py
+Language: Python
+Review date: 2026-12-27
+
+Remediation status: Complete
+
+1. CRITICAL - SQL Injection (CWE-89)
+   Original: User input was concatenated into the SQL statement.
+   Remediation: Parameterized username lookup with a SQLite ? placeholder.
+
+2. HIGH - Password exposure/storage (CWE-522)
+   Original: The login query compared password input directly.
+   Remediation: Scrypt password hashing, random salts, and constant-time digest comparison.
+
+3. HIGH - Password prompt disclosure (CWE-200)
+   Original: input() could expose typed password text.
+   Remediation: getpass disables echo in interactive terminals. In non-interactive
+   sessions, the app warns that input will be visible and accepts input rather
+   than hanging.
+
+4. MEDIUM - Brute-force protection (CWE-307)
+   Original: No retry limit or throttling was present.
+   Remediation: Documented production requirements for per-account/per-source throttling.
+
+Verification:
+- End-to-end create-account and login run: passed.
+- Python compilation: passed.
+- python -m bandit app.py: 0 issues identified.
+
+Best practices:
+- Parameterize database queries.
+- Hash passwords with Argon2id or Scrypt.
+- Use constant-time secret comparison.
+- Use an interactive terminal for hidden password entry; heed the warning if
+  running in a session that echoes input.
+- Apply brute-force protections.
+- Run unit and static-analysis checks in CI.
